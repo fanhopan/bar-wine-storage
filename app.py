@@ -379,6 +379,31 @@ def admin_delete_user(user_id):
     flash('已刪除帳號', 'info')
     return redirect(url_for('admin_users'))
 
+@app.route('/change-password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    if request.method == 'POST':
+        old_password = request.form['old_password']
+        new_password = request.form['new_password']
+        confirm = request.form['confirm']
+        
+        if new_password != confirm:
+            flash('新密碼不一致', 'danger')
+            return redirect(url_for('change_password'))
+        
+        db = get_db()
+        user = db.execute('SELECT * FROM users WHERE id = ?', (session['user_id'],)).fetchone()
+        if not check_password_hash(user['password_hash'], old_password):
+            flash('舊密碼錯誤', 'danger')
+            return redirect(url_for('change_password'))
+        
+        db.execute('UPDATE users SET password_hash = ? WHERE id = ?',
+                   (generate_password_hash(new_password), session['user_id']))
+        db.commit()
+        flash('密碼已更新', 'success')
+        return redirect(url_for('dashboard'))
+    
+    return render_template('change_password.html')
 if __name__ == '__main__':
     init_db()
     port = int(os.environ.get('PORT', 5000))

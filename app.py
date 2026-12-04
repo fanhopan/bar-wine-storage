@@ -404,6 +404,41 @@ def change_password():
         return redirect(url_for('dashboard'))
     
     return render_template('change_password.html')
+    import csv
+from io import StringIO
+from flask import Response
+
+@app.route('/admin/export')
+@admin_required
+def export_records():
+    db = get_db()
+    records = db.execute('''
+        SELECT wr.id, wr.guest_name, wr.guest_phone, wr.venue, wr.wine_type, 
+               wr.quantity, wr.storage_date, wr.notes, wr.consumption_count,
+               wr.first_consumption_date, u.display_name as pr_name, wr.created_at
+        FROM wine_records wr
+        JOIN users u ON wr.pr_id = u.id
+        ORDER BY wr.storage_date DESC
+    ''').fetchall()
+    
+    output = StringIO()
+    writer = csv.writer(output)
+    writer.writerow(['ID', '客人姓名', '電話', '夜店', '酒類', '數量', '存入日期', '備註', '消費次數', '第一次消費日期', '紀錄人', '建立時間'])
+    
+    for r in records:
+        writer.writerow([
+            r['id'], r['guest_name'], r['guest_phone'] or '', r['venue'],
+            r['wine_type'], r['quantity'], r['storage_date'], r['notes'] or '',
+            r['consumption_count'] or 0, r['first_consumption_date'] or '',
+            r['pr_name'], r['created_at']
+        ])
+    
+    output.seek(0)
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=wine_records.csv'}
+    )
 if __name__ == '__main__':
     init_db()
     port = int(os.environ.get('PORT', 5000))

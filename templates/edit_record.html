@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}編輯存酒 - 酒吧存酒系統{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h4 class="mb-4"><i class="bi bi-pencil"></i> 編輯存酒紀錄</h4>
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">客人姓名 <span class="text-danger">*</span></label>
+                            <input type="text" name="guest_name" class="form-control" value="{{ record.guest_name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">聯絡電話</label>
+                            <input type="tel" name="guest_phone" class="form-control" value="{{ record.guest_phone or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">夜店 <span class="text-danger">*</span></label>
+                        <select name="venue" class="form-select" required>
+                            {% for v in venues %}
+                            <option value="{{ v }}" {% if record.venue == v %}selected{% endif %}>{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">酒類 <span class="text-danger">*</span></label>
+                            <select name="wine_type" class="form-select" required>
+                                <option value="威士忌" {% if record.wine_type == '威士忌' %}selected{% endif %}>威士忌</option>
+                                <option value="紅酒" {% if record.wine_type == '紅酒' %}selected{% endif %}>紅酒</option>
+                                <option value="白酒" {% if record.wine_type == '白酒' %}selected{% endif %}>白酒</option>
+                                <option value="香檳" {% if record.wine_type == '香檳' %}selected{% endif %}>香檳</option>
+                                <option value="清酒" {% if record.wine_type == '清酒' %}selected{% endif %}>清酒</option>
+                                <option value="啤酒" {% if record.wine_type == '啤酒' %}selected{% endif %}>啤酒</option>
+                                <option value="其他烈酒" {% if record.wine_type == '其他烈酒' %}selected{% endif %}>其他烈酒</option>
+                                <option value="其他" {% if record.wine_type == '其他' %}selected{% endif %}>其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">目前數量 <span class="text-danger">*</span></label>
+                            <input type="text" name="quantity" class="form-control" value="{{ record.quantity }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">存入日期 <span class="text-danger">*</span></label>
+                        <input type="date" name="storage_date" class="form-control" value="{{ record.storage_date }}" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">已消費次數</label>
+                            <input type="number" name="consumption_count" class="form-control" min="0" value="{{ record.consumption_count or 0 }}">
+                            <small class="text-muted">客人嚟飲的次數（3次內要飲完）</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">第一次消費日期</label>
+                            <input type="date" name="first_consumption_date" class="form-control" value="{{ record.first_consumption_date or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">備註</label>
+                        <textarea name="notes" class="form-control" rows="2">{{ record.notes or '' }}</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">更新</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

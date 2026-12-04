@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}新增存酒 - 酒吧存酒系統{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h4 class="mb-4"><i class="bi bi-plus-circle"></i> 新增存酒紀錄</h4>
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">客人姓名 <span class="text-danger">*</span></label>
+                            <input type="text" name="guest_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">聯絡電話</label>
+                            <input type="tel" name="guest_phone" class="form-control" placeholder="例如：9123 4567">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">夜店 <span class="text-danger">*</span></label>
+                        <select name="venue" class="form-select" required>
+                            <option value="">請選擇夜店</option>
+                            {% for v in venues %}
+                            <option value="{{ v }}">{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">酒類 <span class="text-danger">*</span></label>
+                            <select name="wine_type" class="form-select" required>
+                                <option value="">請選擇</option>
+                                <option value="威士忌">威士忌</option>
+                                <option value="紅酒">紅酒</option>
+                                <option value="白酒">白酒</option>
+                                <option value="香檳">香檳</option>
+                                <option value="清酒">清酒</option>
+                                <option value="啤酒">啤酒</option>
+                                <option value="其他烈酒">其他烈酒</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">數量 <span class="text-danger">*</span></label>
+                            <input type="text" name="quantity" class="form-control" placeholder="例如：1支 / 2瓶" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">存入日期 <span class="text-danger">*</span></label>
+                        <input type="date" name="storage_date" class="form-control" value="{{ today }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">備註</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="特別要求、座位等"></textarea>
+                    </div>
+                    <div class="alert alert-info small">
+                        存酒限期為 <strong>3個月</strong>。到2個月及最後一星期系統會提醒。客人嚟消費後，剩餘存酒需在 <strong>3次內</strong> 飲完（包括第一次）。
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">儲存</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

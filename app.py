@@ -62,7 +62,7 @@ def init_db():
         if count == 0:
             db.execute(
                 'INSERT INTO users (username, password_hash, display_name, is_admin) VALUES (?, ?, ?, ?)',
-                ('admin', generate_password_hash('admin123'), '管理員', 1)
+                ('pan', generate_password_hash('pan032134'), 'Pan', 1)
             )
         db.commit()
 

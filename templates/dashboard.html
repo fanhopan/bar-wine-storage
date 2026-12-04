@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}存酒紀錄 - 酒吧存酒系統{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-list-ul"></i> 存酒紀錄</h4>
+    <div>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-dark me-2">
+            <i class="bi bi-people"></i> 管理公關帳號
+        </a>
+        {% endif %}
+        <a href="{{ url_for('add_record') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 新增存酒
+        </a>
+    </div>
+</div>
+
+{% if alerts %}
+<div class="alert alert-warning">
+    <h6 class="mb-2"><i class="bi bi-exclamation-triangle"></i> 需要提醒的存酒（已存2個月 / 最後一星期 / 已過期）</h6>
+    <ul class="mb-0">
+        {% for a in alerts[:10] %}
+        <li>
+            <strong>{{ a.guest_name }}</strong> @ {{ a.venue }} 
+            — {{ a.warning_text or '已過期' }}
+            {% if a.is_expired %}<span class="badge bg-danger">已過期</span>{% endif %}
+        </li>
+        {% endfor %}
+        {% if alerts|length > 10 %}
+        <li class="text-muted">... 仲有 {{ alerts|length - 10 }} 條</li>
+        {% endif %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="search" class="form-control" placeholder="搜尋客人姓名或電話..." value="{{ search }}">
+    </div>
+    <div class="col-md-4">
+        <select name="venue" class="form-select">
+            <option value="">所有夜店</option>
+            {% for v in venues %}
+            <option value="{{ v }}" {% if venue_filter == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-search"></i> 搜尋</button>
+    </div>
+</form>
+
+{% if records %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>客人 / 夜店</th>
+                <th>酒類 / 數量</th>
+                <th>存入日期</th>
+                <th>狀態</th>
+                <th class="hide-mobile">消費進度</th>
+                <th>紀錄人</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr class="{{ r.row_class }}">
+                <td>
+                    <strong>{{ r.guest_name }}</strong><br>
+                    <small class="text-muted">{{ r.venue }}</small>
+                    {% if r.guest_phone %}<br><small>{{ r.guest_phone }}</small>{% endif %}
+                </td>
+                <td>
+                    {{ r.wine_type }}<br>
+                    <small>{{ r.quantity }}</small>
+                </td>
+                <td>
+                    {{ r.storage_date }}<br>
+                    <small class="text-muted">到期：{{ r.expiry_date }}</small>
+                </td>
+                <td>
+                    {% if r.badge %}
+                    <span class="badge {{ r.badge_class }}">{{ r.badge }}</span>
+                    {% else %}
+                    <span class="badge bg-success">正常</span>
+                    {% endif %}
+                    {% if r.days_left is not none and not r.is_expired %}
+                    <br><small>{{ r.days_left }} 日後到期</small>
+                    {% endif %}
+                </td>
+                <td class="hide-mobile {{ r.consumption_class }}">
+                    {{ r.consumption_text }}
+                </td>
+                <td>{{ r.pr_name }}</td>
+                <td>
+                    <a href="{{ url_for('edit_record', record_id=r.id) }}" class="btn btn-sm btn-outline-primary mb-1">編輯</a>
+                    <form action="{{ url_for('consume', record_id=r.id) }}" method="POST" class="d-inline" onsubmit="return confirmConsume(this);">
+                        <input type="hidden" name="new_quantity" value="{{ r.quantity }}">
+                        <button type="submit" class="btn btn-sm btn-outline-success mb-1">客人嚟飲</button>
+                    </form>
+                    <form action="{{ url_for('delete_record', record_id=r.id) }}" method="POST" class="d-inline" onsubmit="return confirm('確定刪除？');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">刪</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-muted">共 {{ records|length }} 條紀錄</p>
+{% else %}
+<div class="alert alert-info">暫時未有存酒紀錄</div>
+{% endif %}
+
+<script>
+function confirmConsume(form) {
+    const qty = prompt('客人嚟飲後，剩餘數量係？（直接Enter用原本數量）', form.new_quantity.value);
+    if (qty === null) return false;
+    form.new_quantity.value = qty.trim() || form.new_quantity.value;
+    return true;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}新增公關帳號{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h4 class="mb-4"><i class="bi bi-person-plus"></i> 新增公關帳號</h4>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">用戶名（登入用） <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">密碼 <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">公關名稱（顯示用） <span class="text-danger">*</span></label>
+                        <input type="text" name="display_name" class="form-control" placeholder="例如：阿花 / Amy" required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success flex-grow-1">建立帳號</button>
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

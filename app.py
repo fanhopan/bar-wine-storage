@@ -57,12 +57,12 @@ def init_db():
                 FOREIGN KEY (pr_id) REFERENCES users (id)
             )
         ''')
-        # Force set Pan as the only admin
-db.execute('DELETE FROM users WHERE username IN (?, ?)', ('admin', 'pan'))
-db.execute(
-    'INSERT INTO users (username, password_hash, display_name, is_admin) VALUES (?, ?, ?, ?)',
-    ('pan', generate_password_hash('pan032134'), 'Pan', 1)
-)
+      # Force set Pan as the only admin
+        db.execute('DELETE FROM users WHERE username IN (?, ?)', ('admin', 'pan'))
+        db.execute(
+            'INSERT INTO users (username, password_hash, display_name, is_admin) VALUES (?, ?, ?, ?)',
+            ('pan', generate_password_hash('pan032134'), 'Pan', 1)
+        )
         db.commit()
 
 def login_required(f):

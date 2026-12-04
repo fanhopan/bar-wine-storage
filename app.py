@@ -57,8 +57,8 @@ def init_db():
                 FOREIGN KEY (pr_id) REFERENCES users (id)
             )
         ''')
-      # Force set Pan as the only admin
-        db.execute('DELETE FROM users WHERE username IN (?, ?)', ('admin', 'pan'))
+     # Force reset admin to pan
+        db.execute('DELETE FROM users')
         db.execute(
             'INSERT INTO users (username, password_hash, display_name, is_admin) VALUES (?, ?, ?, ?)',
             ('pan', generate_password_hash('pan032134'), 'Pan', 1)
